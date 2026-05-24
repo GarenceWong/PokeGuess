@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Who's That Pokémon?</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=DM+Sans:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- FLASH OVERLAY -->
+  <div class="flash" id="flash"></div>
+
+  <!-- PARTICLES -->
+  <canvas id="particles"></canvas>
+
+  <!-- ── QUIT MODAL ── -->
+  <div class="modal-overlay" id="quit-modal">
+    <div class="modal-card">
+      <div class="modal-top-bar"></div>
+      <div class="modal-icon">⚠</div>
+      <div class="modal-title">QUIT GAME?</div>
+      <div class="modal-body">Your current progress and score will be lost. Are you sure?</div>
+      <div class="modal-btn-row">
+        <button class="modal-cancel" id="modal-cancel">KEEP PLAYING</button>
+        <button class="modal-confirm" id="modal-confirm">QUIT</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SPLASH SCREEN ── -->
+  <div class="screen active" id="splash-screen">
+    <div class="splash">
+      <h1 class="splash-title">
+        <span class="who">Who's</span>
+        <span class="that">That</span>
+        <span class="pokemon">Pokémon?</span>
+      </h1>
+      <p class="splash-sub">All generations · Silhouette guessing · Streak bonuses</p>
+
+      <div class="splash-rules">
+        <div class="rule-item">
+          <div class="rule-icon">◉</div>
+          <div class="rule-text">Pokémon silhouette is hidden — identify who it is</div>
+        </div>
+        <div class="rule-item">
+          <div class="rule-icon">◈</div>
+          <div class="rule-text">Type shown as a hint</div>
+        </div>
+        <div class="rule-item">
+          <div class="rule-icon">◆</div>
+          <div class="rule-text">4 choices · 10 rounds · streak bonus points</div>
+        </div>
+      </div>
+
+      <button class="start-btn" id="start-btn">START GAME</button>
+
+      <!-- SESSION HISTORY — hidden until first game played -->
+      <div class="session-panel" id="session-panel" style="display:none;">
+        <div class="session-header">
+          <div class="session-title">SESSION RESULTS</div>
+          <div class="session-badge" id="session-best-badge"></div>
+        </div>
+        <div class="session-list" id="session-list"></div>
+        <div class="session-note">⟳ Resets on page refresh · No login required</div>
+      </div>
+
+      <div class="splash-footer">PokéAPI · No login required · Free forever</div>
+    </div>
+  </div>
+
+  <!-- ── GAME SCREEN ── -->
+  <div class="screen" id="game-screen">
+    <main class="game-main">
+      <div class="topbar">
+        <div class="topbar-left">
+          <div class="topbar-logo">WTP?</div>
+        </div>
+        <div class="topbar-center">
+          <div class="round-pips" id="round-pips"></div>
+        </div>
+        <div class="topbar-right" style="display:flex;align-items:center;gap:12px;">
+          <div class="score-wrap">
+            <div class="score-label">SCORE</div>
+            <div class="score-val" id="score-num">0</div>
+          </div>
+          <button class="quit-btn" id="quit-btn">QUIT</button>
+        </div>
+      </div>
+      <!-- Stage -->
+      <div class="stage" id="stage">
+        <div class="stage-scanlines"></div>
+        <div class="broadcast-bar">
+          <span class="live-dot"></span>
+          <span class="broadcast-text">LIVE BROADCAST</span>
+          <span class="round-label" id="round-label">ROUND 1</span>
+        </div>
+
+        <div class="q-text">WHO'S THAT POKÉMON?!</div>
+
+        <!-- Loading state -->
+        <div class="loading-wrap" id="loading-wrap">
+          <div class="pokeball-loader">
+            <div class="pb-top"></div>
+            <div class="pb-mid"></div>
+            <div class="pb-bot"></div>
+            <div class="pb-center"></div>
+          </div>
+          <div class="loading-text">LOADING...</div>
+        </div>
+
+        <!-- Pokemon display -->
+        <div class="pokemon-display" id="pokemon-display">
+          <div class="silhouette-wrap" id="silhouette-wrap">
+            <img id="pokemon-img" class="pokemon-img" src="" alt="Who's that Pokémon?" />
+            <div class="silhouette-glow" id="sil-glow"></div>
+          </div>
+          <div class="hint-row" id="type-hints"></div>
+          <div class="letter-hint" id="letter-hint"></div>
+        </div>
+
+        <!-- Error state -->
+        <div class="error-wrap" id="error-wrap">
+          <div class="error-text">⚠ Connection issue — retrying...</div>
+        </div>
+      </div>
+
+      <!-- Result banner -->
+      <div class="result-banner" id="result-banner"></div>
+      <div class="name-reveal" id="name-reveal"></div>
+      <div class="streak-toast" id="streak-toast"></div>
+
+      <!-- Choices -->
+      <div class="choices" id="choices"></div>
+
+      <!-- Next button -->
+      <button class="next-btn" id="next-btn">NEXT ▶</button>
+    </main>
+  </div>
+
+  <!-- ── GAME OVER SCREEN ── -->
+  <div class="screen" id="gameover-screen">
+    <div class="gameover-wrap">
+      <div class="gameover-card">
+        <div class="go-top-bar"></div>
+        <div class="go-eyebrow">GAME OVER</div>
+        <div class="go-grade" id="go-grade">POKÉMON MASTER</div>
+        <div class="go-score-wrap">
+          <div class="go-score" id="go-score">0</div>
+          <div class="go-score-label">POINTS</div>
+        </div>
+
+        <div class="go-divider"></div>
+
+        <div class="go-stats">
+          <div class="go-stat">
+            <div class="go-stat-val" id="go-correct">0/10</div>
+            <div class="go-stat-lbl">Correct</div>
+          </div>
+          <div class="go-stat-sep"></div>
+          <div class="go-stat">
+            <div class="go-stat-val" id="go-streak">0</div>
+            <div class="go-stat-lbl">Best Streak</div>
+          </div>
+          <div class="go-stat-sep"></div>
+          <div class="go-stat">
+            <div class="go-stat-val" id="go-accuracy">0%</div>
+            <div class="go-stat-lbl">Accuracy</div>
+          </div>
+        </div>
+
+        <div class="go-divider"></div>
+
+        <div class="go-pokemon-row" id="go-pokemon-row"></div>
+
+        <div class="go-btn-row">
+          <button class="replay-btn" id="replay-btn">PLAY AGAIN</button>
+          <button class="home-btn" id="home-btn">HOME</button>
+        </div>
+        <div class="go-footer">Developed by Garence Wong</div>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
